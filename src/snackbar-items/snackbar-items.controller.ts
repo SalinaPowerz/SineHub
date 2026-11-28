@@ -1,9 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+  UseGuards,
+} from '@nestjs/common';
 import { SnackbarItemsService } from './snackbar-items.service';
 import { CreateSnackbarItemDto } from './dto/create-snackbar-item.dto';
 import { UpdateSnackbarItemDto } from './dto/update-snackbar-item.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('snackbar-items')
+@UseGuards(JwtAuthGuard)
 export class SnackbarItemsController {
   constructor(private readonly snackbarItemsService: SnackbarItemsService) {}
 
@@ -18,17 +30,20 @@ export class SnackbarItemsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.snackbarItemsService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.snackbarItemsService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateSnackbarItemDto: UpdateSnackbarItemDto) {
-    return this.snackbarItemsService.update(+id, updateSnackbarItemDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateSnackbarItemDto: UpdateSnackbarItemDto,
+  ) {
+    return this.snackbarItemsService.update(id, updateSnackbarItemDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.snackbarItemsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.snackbarItemsService.remove(id);
   }
 }
