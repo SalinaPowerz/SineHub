@@ -24,7 +24,7 @@ import { AuthModule } from './auth/auth.module';
       password: process.env.DB_PASSWORD ?? '',
       database: process.env.DB_DATABASE || 'Sinehub',
       autoLoadEntities: true,
-      synchronize: true,
+      synchronize: false,
     }),
     UsersModule,
     MoviesModule,
