@@ -1,9 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+  UseGuards,
+} from '@nestjs/common';
 import { ShowtimesService } from './showtimes.service';
 import { CreateShowtimeDto } from './dto/create-showtime.dto';
 import { UpdateShowtimeDto } from './dto/update-showtime.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('showtimes')
+@UseGuards(JwtAuthGuard)
 export class ShowtimesController {
   constructor(private readonly showtimesService: ShowtimesService) {}
 
@@ -18,17 +30,20 @@ export class ShowtimesController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.showtimesService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.showtimesService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateShowtimeDto: UpdateShowtimeDto) {
-    return this.showtimesService.update(+id, updateShowtimeDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateShowtimeDto: UpdateShowtimeDto,
+  ) {
+    return this.showtimesService.update(id, updateShowtimeDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.showtimesService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.showtimesService.remove(id);
   }
 }
