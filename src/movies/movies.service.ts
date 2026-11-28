@@ -1,26 +1,59 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Movie } from './entities/movie.entity';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 
 @Injectable()
 export class MoviesService {
-  create(createMovieDto: CreateMovieDto) {
-    return 'This action adds a new movie';
+  constructor(
+    @InjectRepository(Movie)
+    private readonly moviesRepository: Repository<Movie>,
+  ) {}
+
+  async create(createMovieDto: CreateMovieDto) {
+    const movie = this.moviesRepository.create(createMovieDto);
+    return this.moviesRepository.save(movie);
   }
 
-  findAll() {
-    return `This action returns all movies`;
+  async findAll() {
+    return this.moviesRepository.find({
+      order: { MovieID: 'ASC' },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} movie`;
+  async findOne(id: number) {
+    const movie = await this.moviesRepository.findOne({
+      where: { MovieID: id },
+    });
+    if (!movie) {
+      throw new NotFoundException(`Movie #${id} not found`);
+    }
+    return movie;
   }
 
-  update(id: number, updateMovieDto: UpdateMovieDto) {
-    return `This action updates a #${id} movie`;
+  async update(id: number, updateMovieDto: UpdateMovieDto) {
+    const movie = await this.moviesRepository.findOne({
+      where: { MovieID: id },
+    });
+    if (!movie) {
+      throw new NotFoundException(`Movie #${id} not found`);
+    }
+
+    Object.assign(movie, updateMovieDto);
+    return this.moviesRepository.save(movie);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} movie`;
+  async remove(id: number) {
+    const movie = await this.moviesRepository.findOne({
+      where: { MovieID: id },
+    });
+    if (!movie) {
+      throw new NotFoundException(`Movie #${id} not found`);
+    }
+
+    await this.moviesRepository.remove(movie);
+    return { deleted: true, MovieID: id };
   }
 }
