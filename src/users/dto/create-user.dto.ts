@@ -1,35 +1,35 @@
+import { Transform } from 'class-transformer';
 import {
-  IsBoolean,
   IsEmail,
   IsNotEmpty,
-  IsOptional,
   IsString,
   MaxLength,
   MinLength,
 } from 'class-validator';
 
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
 export class CreateUserDto {
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  FirstName: string;
+  firstName: string;
 
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  LastName: string;
+  lastName: string;
 
+  @Transform(trim)
   @IsEmail()
-  @IsNotEmpty()
   @MaxLength(100)
-  Email: string;
+  email: string;
 
   @IsString()
-  @MinLength(6)
-  @MaxLength(255)
-  Password: string;
-
-  @IsOptional()
-  @IsBoolean()
-  IsVerified?: boolean;
+  @MinLength(8)
+  @MaxLength(72) // bcrypt only uses the first 72 bytes
+  password: string;
 }

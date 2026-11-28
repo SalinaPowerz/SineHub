@@ -1,26 +1,18 @@
-import {
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
+/** userId is NOT accepted: the reviewer is always the logged-in user. */
 export class CreateReviewDto {
   @IsInt()
   @Min(1)
-  UserID: number;
-
-  @IsInt()
-  @Min(1)
-  MovieID: number;
+  movieId: number;
 
   @IsInt()
   @Min(1)
   @Max(5)
-  Score: number;
+  score: number;
 
   @IsOptional()
   @IsString()
-  Comment?: string | null;
+  @MaxLength(2000)
+  comment?: string;
 }

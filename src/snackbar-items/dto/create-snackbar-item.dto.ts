@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
@@ -8,23 +9,28 @@ import {
   Min,
 } from 'class-validator';
 
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
 export class CreateSnackbarItemDto {
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  ItemName: string;
+  itemName: string;
 
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  Category: string;
+  category: string;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
-  Price: number;
+  price: number;
 
   @IsOptional()
   @IsInt()
   @Min(0)
-  StockQuantity?: number;
+  stockQuantity?: number;
 }

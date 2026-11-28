@@ -2,6 +2,9 @@
 /dist
 /node_modules
 /build
+/postman
+/database
+/docs
 
 # TypeScript build cache
 *.tsbuildinfo
@@ -57,3 +60,6 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+echo "AGENTS.md" >> .gitignore
+echo "HANDOFF.md" >> .gitignore

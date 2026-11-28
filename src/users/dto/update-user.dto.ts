@@ -1,15 +1,14 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { IsBoolean, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 import { CreateUserDto } from './create-user.dto';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
+  // Admin-only fields (the service rejects them with 403 for customers).
   @IsOptional()
-  @IsString()
-  @MinLength(6)
-  @MaxLength(255)
-  Password?: string;
+  @IsIn(['customer', 'admin'])
+  role?: 'customer' | 'admin';
 
   @IsOptional()
   @IsBoolean()
-  IsVerified?: boolean;
+  isVerified?: boolean;
 }

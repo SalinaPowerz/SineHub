@@ -1,4 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { decimalTransformer } from '../../common/utils/decimal.transformer';
 
 @Entity('snackbar_items')
 export class SnackbarItem {
@@ -17,14 +18,10 @@ export class SnackbarItem {
     precision: 10,
     scale: 2,
     nullable: false,
+    transformer: decimalTransformer,
   })
   Price: number;
 
-  @Column({
-    name: 'StockQuantity',
-    type: 'int',
-    nullable: false,
-    default: 0,
-  })
+  @Column({ name: 'StockQuantity', type: 'int', nullable: false, default: 0 })
   StockQuantity: number;
 }

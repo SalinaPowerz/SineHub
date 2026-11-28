@@ -1,13 +1,10 @@
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -16,82 +13,49 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
+    private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
   ) {}
 
+  private sign(user: Pick<User, 'UserID' | 'Email' | 'Role'>) {
+    return this.jwtService.signAsync({
+      sub: user.UserID,
+      email: user.Email,
+      role: user.Role,
+    });
+  }
+
   async register(dto: RegisterDto) {
-    const emailNormalized = dto.Email.trim().toLowerCase();
-    const existing = await this.usersRepository.findOne({
-      where: { Email: emailNormalized },
-    });
-
-    if (existing) {
-      throw new ConflictException('Email is already registered');
-    }
-
-    const passwordHash = await bcrypt.hash(dto.Password, 10);
-    const user = this.usersRepository.create({
-      FirstName: dto.FirstName.trim(),
-      LastName: dto.LastName.trim(),
-      Email: emailNormalized,
-      PasswordHash: passwordHash,
-      IsVerified: false,
-    });
-
-    const saved = await this.usersRepository.save(user);
-    const { PasswordHash: _, ...safeUser } = saved;
-
-    const access_token = await this.jwtService.signAsync({
-      sub: saved.UserID,
-      email: saved.Email,
-    });
-
+    const { user, verificationToken } = await this.usersService.create(dto);
     return {
-      message: 'User registered successfully',
-      access_token,
-      user: safeUser,
+      accessToken: await this.sign(user),
+      user,
+      ...(verificationToken ? { verificationToken } : {}),
     };
   }
 
   async login(dto: LoginDto) {
-    const emailNormalized = dto.Email.trim().toLowerCase();
-    const user = await this.usersRepository.findOne({
-      where: { Email: emailNormalized },
-    });
+    // PasswordHash is select:false, so it must be requested explicitly here.
+    const found = await this.usersRepository
+      .createQueryBuilder('u')
+      .addSelect('u.PasswordHash')
+      .where('u.Email = :email', { email: dto.email.trim().toLowerCase() })
+      .getOne();
 
-    if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
+    const ok = found && (await bcrypt.compare(dto.password, found.PasswordHash));
+    if (!found || !ok) throw new UnauthorizedException('Invalid email or password');
 
-    const isPasswordValid = await bcrypt.compare(
-      dto.Password,
-      user.PasswordHash,
-    );
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    const access_token = await this.jwtService.signAsync({
-      sub: user.UserID,
-      email: user.Email,
-    });
-
-    const { PasswordHash: _, ...safeUser } = user;
-
-    return {
-      access_token,
-      user: safeUser,
-    };
+    const user = await this.usersRepository.findOneByOrFail({ UserID: found.UserID });
+    return { accessToken: await this.sign(user), user };
   }
 
   async getProfile(userId: number) {
-    const user = await this.usersRepository.findOne({
-      where: { UserID: userId },
-    });
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
-    const { PasswordHash: _, ...safeUser } = user;
-    return safeUser;
+    const user = await this.usersRepository.findOne({ where: { UserID: userId } });
+    if (!user) throw new UnauthorizedException('User not found');
+    return user;
+  }
+
+  verifyEmail(token: string) {
+    return this.usersService.verifyEmail(token);
   }
 }

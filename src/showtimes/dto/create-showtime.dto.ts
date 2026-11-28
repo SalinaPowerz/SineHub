@@ -1,9 +1,12 @@
+import { Transform } from 'class-transformer';
 import {
   IsDateString,
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -11,17 +14,26 @@ import {
 export class CreateShowtimeDto {
   @IsInt()
   @Min(1)
-  MovieID: number;
+  movieId: number;
 
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  ScreenName: string;
+  screenName: string;
 
   @IsDateString()
-  ShowtimeDateTime: string;
+  showtimeDateTime: string;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
-  TicketPrice: number;
+  ticketPrice: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(500)
+  capacity?: number;
 }

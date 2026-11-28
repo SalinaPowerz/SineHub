@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsDateString,
   IsInt,
@@ -8,26 +9,31 @@ import {
   Min,
 } from 'class-validator';
 
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
 export class CreateMovieDto {
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
-  Title: string;
+  title: string;
 
   @IsString()
   @IsNotEmpty()
-  Synopsis: string;
+  synopsis: string;
 
   @IsInt()
   @Min(1)
   @Max(1000)
-  DurationMinutes: number;
+  durationMinutes: number;
 
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  Genre: string;
+  genre: string;
 
   @IsDateString()
-  ReleaseDate: string;
+  releaseDate: string;
 }

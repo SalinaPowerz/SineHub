@@ -4,10 +4,13 @@ import {
   Column,
   CreateDateColumn,
   ManyToOne,
+  OneToMany,
   JoinColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Showtime } from '../../showtimes/entities/showtime.entity';
+import { ReservationSnack } from './reservation-snack.entity';
+import { decimalTransformer } from '../../common/utils/decimal.transformer';
 
 @Entity('reservations')
 export class Reservation {
@@ -23,12 +26,18 @@ export class Reservation {
   @Column({ name: 'NumberOfSeats', type: 'int', nullable: false })
   NumberOfSeats: number;
 
+  /** Optional comma-separated seat labels, e.g. "A1,A2,A3". */
+  @Column({ name: 'SeatNumbers', type: 'varchar', length: 255, nullable: true })
+  SeatNumbers: string | null;
+
+  /** Calculated by the server (tickets + pre-ordered snacks). */
   @Column({
     name: 'TotalAmount',
     type: 'decimal',
     precision: 10,
     scale: 2,
     nullable: false,
+    transformer: decimalTransformer,
   })
   TotalAmount: number;
 
@@ -41,11 +50,7 @@ export class Reservation {
   })
   ReservationStatus: string;
 
-  @CreateDateColumn({
-    name: 'ReservationDate',
-    type: 'timestamp',
-    nullable: false,
-  })
+  @CreateDateColumn({ name: 'ReservationDate', type: 'timestamp', nullable: false })
   ReservationDate: Date;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -55,4 +60,7 @@ export class Reservation {
   @ManyToOne(() => Showtime, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'ShowtimeID' })
   showtime: Showtime;
+
+  @OneToMany(() => ReservationSnack, (line) => line.reservation)
+  snacks: ReservationSnack[];
 }

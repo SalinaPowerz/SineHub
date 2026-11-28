@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateReservationDto } from './create-reservation.dto';
+import { IsIn } from 'class-validator';
 
-export class UpdateReservationDto extends PartialType(CreateReservationDto) {}
+/** Only the status can change (cancel / confirm). Customers may only cancel. */
+export class UpdateReservationDto {
+  @IsIn(['confirmed', 'cancelled', 'pending'])
+  reservationStatus: 'confirmed' | 'cancelled' | 'pending';
+}

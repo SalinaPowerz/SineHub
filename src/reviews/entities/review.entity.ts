@@ -6,11 +6,13 @@ import {
   ManyToOne,
   JoinColumn,
   Check,
+  Unique,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Movie } from '../../movies/entities/movie.entity';
 
 @Entity('reviews')
+@Unique('UQ_reviews_user_movie', ['UserID', 'MovieID'])
 export class Review {
   @PrimaryGeneratedColumn({ name: 'ReviewID', type: 'int' })
   ReviewID: number;

@@ -6,6 +6,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Movie } from '../../movies/entities/movie.entity';
+import { decimalTransformer } from '../../common/utils/decimal.transformer';
 
 @Entity('showtimes')
 export class Showtime {
@@ -27,8 +28,13 @@ export class Showtime {
     precision: 10,
     scale: 2,
     nullable: false,
+    transformer: decimalTransformer,
   })
   TicketPrice: number;
+
+  /** Total seats in the screen for this showing. */
+  @Column({ name: 'Capacity', type: 'int', nullable: false, default: 50 })
+  Capacity: number;
 
   @ManyToOne(() => Movie, (movie) => movie.showtimes, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'MovieID' })
