@@ -1,6 +1,6 @@
-# SineHub - Cinema Reservation Backend
+# SineHub 
 
-ITEC 116 Final Project (Systems Integration Backend Prototype). A REST API for a cinema: browse movies and showtimes, reserve seats, pre-order snacks, and leave reviews. Admins ("cinema workers") manage the catalogue, schedule and snack inventory.
+ITEC 116 Final Project. A REST API for a cinema: browse movies and showtimes, reserve seats, pre-order snacks, and leave reviews. Admins ("cinema workers") manage the catalogue, schedule and snack inventory.
 
 **Stack:** NestJS 12 · TypeORM · MySQL/MariaDB · JWT (passport-jwt) · bcrypt · class-validator · Postman
 
