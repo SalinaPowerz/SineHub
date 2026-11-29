@@ -27,7 +27,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  // Role is re-read from the DB so demoted/deleted users lose access at once.
+
   async validate(payload: JwtPayload): Promise<AuthUser> {
     const user = await this.usersRepository.findOne({
       where: { UserID: payload.sub },

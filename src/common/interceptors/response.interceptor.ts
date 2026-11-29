@@ -10,7 +10,6 @@ import { RESPONSE_MESSAGE } from '../decorators/response-message.decorator';
 import { camelize } from '../utils/camelize';
 import { Paginated } from '../utils/paginated';
 
-/** Wraps every success response as {success, statusCode, message, data}. */
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
   constructor(private readonly reflector: Reflector) {}
@@ -20,7 +19,7 @@ export class ResponseInterceptor implements NestInterceptor {
       .switchToHttp()
       .getRequest<{ method: string }>().method;
     const handler = context.getHandler();
-    // Nest applies @HttpCode() after interceptors run, so read it ourselves.
+    
     const statusCode =
       this.reflector.get<number | undefined>('__httpCode__', handler) ??
       (method === 'POST' ? 201 : 200);
