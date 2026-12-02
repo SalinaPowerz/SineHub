@@ -27,6 +27,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
           ? body
           : (body as { message?: string | string[] }).message;
       errors = Array.isArray(raw) ? raw : [raw ?? exception.message];
+
+      // Rate limit hit: replace the default "ThrottlerException: ..." text
+      if (status === 429) {
+        errors = ['Too many requests, please try again later'];
+      }
     } else {
       const e = exception as {
         code?: string;

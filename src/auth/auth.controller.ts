@@ -6,6 +6,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -21,12 +22,16 @@ import { ResponseMessage } from '../common/decorators/response-message.decorator
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  // 5 registrations per minute per IP
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('register')
   @ResponseMessage('User registered successfully')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
+  // 10 login attempts per minute per IP (slows password guessing)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('login')
   @HttpCode(200)
   @ResponseMessage('Login successful')
@@ -34,6 +39,8 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  // 5 verification attempts per minute per IP
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('verify-email')
   @HttpCode(200)
   @ResponseMessage('Email verified')

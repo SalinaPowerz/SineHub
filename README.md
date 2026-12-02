@@ -37,5 +37,3 @@ docs/ENDPOINTS.md full endpoint table
 ## Security notes
 Passwords are bcrypt-hashed and `PasswordHash` is never selected by queries. The JWT secret comes only from `.env`. Roles are re-read from the DB on every request. Customers can only access their own reservations, reviews and profile. `.env` is git-ignored.
 
-## Not implemented (future work)
-Multi-factor authentication, real email delivery (SMTP), payment processing.
