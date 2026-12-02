@@ -29,7 +29,7 @@ src/
   users/ movies/ showtimes/ reservations/ reviews/ snackbar-items/
      each: controller -> service -> TypeORM repository, entities/, dto/
   common/          response interceptor, exception filter, decorators, utils
-database/          sinehub.sql, 01_migration_v2.sql, 02_make_admin.sql
+database/          sinehub.sql
 postman/           collection
 docs/ENDPOINTS.md full endpoint table
 ```
